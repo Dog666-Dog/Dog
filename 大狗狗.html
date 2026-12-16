@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《三國幻戰》A管卡序查詢與推估系統（第2～6彈）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', 'Noto Sans TC', sans-serif; }
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* 卡片徽章與文字顏色分類 */
+    .card-badge-gold {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+    }
+    .card-badge-mid-prize {
+      background: rgba(232, 121, 249, 0.18);
+      color: #f0abfc;
+      border: 1px solid rgba(232, 121, 249, 0.5);
+    }
+    .card-badge-small-prize {
+      background: rgba(45, 212, 191, 0.18);
+      color: #5eead4;
+      border: 1px solid rgba(45, 212, 191, 0.5);
+    }
+    .card-badge-male {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+    .card-badge-female {
+      background: rgba(244, 114, 182, 0.16);
+      color: #f472b6;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+    .card-badge-pet {
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+    }
+    .card-badge-yellow-skill {
+      background: rgba(254, 240, 138, 0.16);
+      color: #fef08a;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+    }
+    .card-badge-skill {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .card-text-gold { color: #fbbf24; }
+    .card-text-mid-prize { color: #f0abfc; }
+    .card-text-small-prize { color: #5eead4; }
+    .card-text-male { color: #60a5fa; }
+    .card-text-female { color: #f472b6; }
+    .card-text-pet { color: #4ade80; }
+    .card-text-yellow-skill { color: #fef08a; }
+    .card-text-skill { color: #e2e8f0; }
+
+    /* 卡牌方塊樣式 */
+    .card-box-gold {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(120, 53, 15, 0.26));
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+    .card-box-mid-prize {
+      background: linear-gradient(145deg, rgba(217, 70, 239, 0.16), rgba(112, 26, 117, 0.22));
+      border-color: rgba(232, 121, 249, 0.6);
+    }
+    .card-box-small-prize {
+      background: linear-gradient(145deg, rgba(20, 184, 166, 0.16), rgba(19, 78, 74, 0.22));
+      border-color: rgba(45, 212, 191, 0.6);
+    }
+    .card-box-male {
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .card-box-female {
+      background: rgba(244, 114, 182, 0.09);
+      border-color: rgba(244, 114, 182, 0.38);
+    }
+    .card-box-pet {
+      background: rgba(74, 222, 128, 0.08);
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    .card-box-yellow-skill {
+      background: rgba(254, 240, 138, 0.09);
+      border-color: rgba(254, 240, 138, 0.42);
+    }
+    .card-box-skill {
+      background: rgba(30, 41, 59, 0.55);
+      border-color: rgba(71, 85, 105, 0.45);
+    }
+
+    /* 命中高亮框 */
+    .highlight-c1 {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
+    }
+    .highlight-c2 {
+      box-shadow: 0 0 0 2px #a855f7, 0 0 18px rgba(168, 85, 247, 0.4);
+      transform: translateY(-1px);
+    }
+    .highlight-c3 {
+      box-shadow: 0 0 0 2px #f59e0b, 0 0 18px rgba(245, 158, 11, 0.45);
+      transform: translateY(-1px);
+    }
+    .highlight-next {
+      box-shadow: 0 0 0 2px #22c55e, 0 0 20px rgba(34, 197, 94, 0.45);
+      transform: translateY(-2px);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- 頂部導覽與彈數切換 -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div id="seasonBadge" class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-base font-extrabold text-slate-950 shadow-lg shadow-amber-500/20">
+          2
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="pageTitle" class="text-base font-bold text-white sm:text-lg">《三國幻戰》第2彈 A管卡序查詢與推估</h1>
+            <span id="seasonStatsBadge" class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+              3組隨機換條（135張）
+            </span>
+          </div>
+          <p id="seasonRuleDesc" class="text-xs text-slate-400">
+            第2彈換條規則：3組隨機換條（每條45張，抽完條尾會隨機接任一組開頭）
+          </p>
+        </div>
+      </div>
+
+      <!-- 彈數切換按鈕列（第2彈～第6彈） -->
+      <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-1">
+        <button type="button" data-season="2" onclick="switchSeason(2)" class="season-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">第2彈</button>
+        <button type="button" data-season="3" onclick="switchSeason(3)" class="season-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">第3彈</button>
+        <button type="button" data-season="4" onclick="switchSeason(4)" class="season-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">第4彈</button>
+        <button type="button" data-season="5" onclick="switchSeason(5)" class="season-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">第5彈</button>
+        <button type="button" data-season="6" onclick="switchSeason(6)" class="season-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">第6彈</button>
+      </div>
+    </div>
+
+    <!-- 圖例列（動態過濾：該彈沒有的獎項卡片絕不顯示提示詞） -->
+    <div class="border-t border-slate-800/70 bg-slate-900/50">
+      <div id="legendBar" class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-xs sm:px-6"></div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- 查詢輸入區 -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 shadow-xl sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white sm:text-lg">輸入連續出卡名稱</h2>
+          <p class="text-xs text-slate-400">先輸入「第一張」與「第二張」，系統會自動開啟「第三張實際出卡追蹤」並推估A賞／B賞／C賞距離。</p>
+        </div>
+        <div id="demoButtons" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-11 md:items-end">
+        <!-- 第一張卡 -->
+        <div class="relative md:col-span-5">
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="card1Input" class="text-xs font-semibold text-sky-300">第一張卡（先出）</label>
+            <span id="card1MetaBadge" class="hidden rounded-full px-2 py-0.5 text-[11px] font-semibold"></span>
+          </div>
+          <div class="relative flex items-center">
+            <input
+              id="card1Input"
+              type="text"
+              autocomplete="off"
+              placeholder="輸入或點選第一張卡..."
+              class="w-full rounded-xl border border-slate-700 bg-slate-950/90 py-3 pl-3.5 pr-9 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="clearSingleInput(1)"
+              title="清除第一張卡"
+              class="absolute right-2.5 rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+          <div id="card1Dropdown" class="absolute left-0 right-0 top-full z-20 mt-1 hidden max-h-60 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"></div>
+        </div>
+
+        <!-- 中間操作按鈕 -->
+        <div class="flex items-center justify-center gap-2 md:col-span-1 md:flex-col">
+          <button
+            type="button"
+            onclick="swapCards()"
+            title="交換前兩張先後順序"
+            class="rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300"
+          >
+            ⇄ 交換
+          </button>
+          <button
+            type="button"
+            onclick="resetAllInputs()"
+            title="清空重設"
+            class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300"
+          >
+            清空
+          </button>
+        </div>
+
+        <!-- 第二張卡 -->
+        <div class="relative md:col-span-5">
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="card2Input" class="text-xs font-semibold text-purple-300">第二張卡（後出）</label>
+            <span id="card2MetaBadge" class="hidden rounded-full px-2 py-0.5 text-[11px] font-semibold"></span>
+          </div>
+          <div class="relative flex items-center">
+            <input
+              id="card2Input"
+              type="text"
+              autocomplete="off"
+              placeholder="輸入或點選第二張卡..."
+              class="w-full rounded-xl border border-slate-700 bg-slate-950/90 py-3 pl-3.5 pr-9 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="clearSingleInput(2)"
+              title="清除第二張卡"
+              class="absolute right-2.5 rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+          <div id="card2Dropdown" class="absolute left-0 right-0 top-full z-20 mt-1 hidden max-h-60 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"></div>
+        </div>
+      </div>
+
+      <!-- 第三張卡追蹤輸入區（必須先打入前 2 張才會出現） -->
+      <div id="card3Container" class="mt-4 hidden rounded-xl border border-amber-500/35 bg-amber-500/5 p-3.5 sm:p-4">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+          <div class="relative md:col-span-7">
+            <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <label for="card3Input" class="text-xs font-bold text-amber-300">
+                第三張卡（實際出什麼・追蹤驗證）
+              </label>
+              <span id="card3MetaBadge" class="hidden rounded-full px-2 py-0.5 text-[11px] font-semibold"></span>
+            </div>
+            <div class="relative flex items-center">
+              <input
+                id="card3Input"
+                type="text"
+                autocomplete="off"
+                placeholder="輸入實際開出的第 3 張卡，過濾多組命中並推進後續走勢..."
+                class="w-full rounded-xl border border-amber-500/45 bg-slate-950/95 py-2.5 pl-3.5 pr-9 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="clearSingleInput(3)"
+                title="清除第三張卡"
+                class="absolute right-2.5 rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div id="card3Dropdown" class="absolute left-0 right-0 top-full z-20 mt-1 hidden max-h-60 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 md:col-span-5">
+            <button
+              type="button"
+              id="advanceBtn"
+              onclick="advanceSequence()"
+              class="hidden rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25"
+            >
+              順延推進（把第2+3張設為最新兩張）
+            </button>
+            <p id="card3HelperText" class="text-xs text-slate-400">
+              當有多組同時命中前 2 張時，輸入第 3 張可立即鎖定正確組別。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 狀態訊息列 -->
+      <div id="statusBanner" class="mt-4 hidden rounded-xl border px-4 py-2.5 text-xs sm:text-sm"></div>
+    </section>
+
+    <!-- 推估結果區 -->
+    <section id="resultsSection" class="space-y-4">
+      <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/45 px-6 py-12 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xl text-amber-300">
+          ★
+        </div>
+        <h3 class="text-base font-bold text-slate-200">請先輸入連續兩張卡片以開始推估</h3>
+        <p class="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+          輸入前兩張後將自動顯示「第三張實際出卡追蹤」欄位，並依據該彈實際收錄卡片推估A賞、B賞與C賞距離。
+        </p>
+      </div>
+    </section>
+
+    <!-- 視覺化對照卡表區 -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 shadow-xl sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="gridSectionTitle" class="text-base font-bold text-white sm:text-lg">視覺化對照卡表</h2>
+          <p id="gridSectionDesc" class="text-xs text-slate-400">
+            點擊組別頁籤切換檢視，查詢命中時自動標記卡1、卡2、卡3與推估下張。
+          </p>
+        </div>
+      </div>
+
+      <!-- 組別頁籤 -->
+      <div id="groupTabs" class="mb-4 flex flex-wrap gap-2"></div>
+
+      <!-- 卡牌網格 -->
+      <div id="cardGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9"></div>
+    </section>
+  </main>
+
+  <footer class="mt-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    《三國幻戰》A管卡序查詢與推估系統（第2～6彈）・資料僅供機台走勢參考
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 卡片分類與獎項分級字典（大獎、中獎、小獎）
+    // =========================================================================
+    const GOLD_HEROES = new Set([
+      '甘寧', '馬超', '許褚', '少年曹操', '曹操', '關羽', '顏良', '賈詡', '太史慈', '黃忠', '趙雲'
+    ]);
+
+    const MID_PRIZE_CARDS = new Set([
+      '蔡琰', '孫尚香'
+    ]);
+
+    const SMALL_PRIZE_CARDS = new Set([
+      '王異', '吳國太'
+    ]);
+
+    const MALE_HEROES = new Set([
+      '徐晃', '左慈', '郭嘉', '周泰', '張郃', '周瑜', '張飛', '龐統', '魏延',
+      '典韋', '華雄', '孫策', '黃蓋', '呂蒙', '董卓', '張遼', '于禁', '司馬懿', '陸遜',
+      '曹炎兵', '劉羽禪'
+    ]);
+
+    const FEMALE_HEROES = new Set([
+      '大喬', '呂玲綺', '祝融', '貂蟬', '甄宓', '小喬', '關銀屏', '馬雲祿',
+      '步練師', '黃月英'
+    ]);
+
+    const PET_CARDS = new Set([
+      '羽石精靈', '炎鹿', '震天虎', '閃炫獅', '寒刺熊'
+    ]);
+
+    const SPECIAL_YELLOW_SKILLS = new Set([
+      '怒吼威脅', '虎嘯龍吟', '穿雲裂石', '一擊必殺', '勢如破竹', '橫槍躍馬',
+      '天妒纏鎖', '連環火攻', '隻手遮天', '斬草除根', '萬箭穿心', '遠交近攻',
+      '冰魄降臨', '嶄露鋒芒'
+    ]);
+
+    function getCardMeta(name) {
+      const clean = (name || '').trim();
+      if (!clean) {
+        return {
+          name: '',
+          category: '未知',
+          badgeClass: 'card-badge-skill',
+          textClass: 'card-text-skill',
+          boxClass: 'card-box-skill',
+          prizeType: null
+        };
+      }
+      if (GOLD_HEROES.has(clean)) {
+        return {
+          name: clean,
+          category: '★ A賞',
+          badgeClass: 'card-badge-gold',
+          textClass: 'card-text-gold',
+          boxClass: 'card-box-gold',
+          prizeType: 'gold'
+        };
+      }
+      if (MID_PRIZE_CARDS.has(clean)) {
+        return {
+          name: clean,
+          category: '◆ B賞',
+          badgeClass: 'card-badge-mid-prize',
+          textClass: 'card-text-mid-prize',
+          boxClass: 'card-box-mid-prize',
+          prizeType: 'mid'
+        };
+      }
+      if (SMALL_PRIZE_CARDS.has(clean)) {
+        return {
+          name: clean,
+          category: '● C賞',
+          badgeClass: 'card-badge-small-prize',
+          textClass: 'card-text-small-prize',
+          boxClass: 'card-box-small-prize',
+          prizeType: 'small'
+        };
+      }
+      if (PET_CARDS.has(clean)) {
+        return {
+          name: clean,
+          category: '寵物・綠',
+          badgeClass: 'card-badge-pet',
+          textClass: 'card-text-pet',
+          boxClass: 'card-box-pet',
+          prizeType: null
+        };
+      }
+      if (FEMALE_HEROES.has(clean)) {
+        return {
+          name: clean,
+          category: '人物・女角',
+          badgeClass: 'card-badge-female',
+          textClass: 'card-text-female',
+          boxClass: 'card-box-female',
+          prizeType: null
+        };
+      }
+      if (MALE_HEROES.has(clean)) {
+        return {
+          name: clean,
+          category: '人物・男角',
+          badgeClass: 'card-badge-male',
+          textClass: 'card-text-male',
+          boxClass: 'card-box-male',
+          prizeType: null
+        };
+      }
+      if (SPECIAL_YELLOW_SKILLS.has(clean)) {
+        return {
+          name: clean,
+          category: '指定技能・淺黃',
+          badgeClass: 'card-badge-yellow-skill',
+          textClass: 'card-text-yellow-skill',
+          boxClass: 'card-box-yellow-skill',
+          prizeType: null
+        };
+      }
+      return {
+        name: clean,
+        category: '一般技能',
+        badgeClass: 'card-badge-skill',
+        textClass: 'card-text-skill',
+        boxClass: 'card-box-skill',
+        prizeType: null
+      };
+    }
+
+    // =========================================================================
+    // 2. 第2～6彈 完整校對卡序資料庫
+    // =========================================================================
+
+    // 【第2彈】3組隨機換條（每組45張，共135張）
+    const DEFAULT_SEQUENCES_S2 = {
+      1: [
+        '電閃雷鳴', '左慈', '風捲殘雲', '大喬', '烈刃之息', '關銀屏', '天妒纏鎖', '夏侯惇', '炎鹿',
+        '冰魄降臨', '典韋', '百花飄零', '貂蟬', '橫掃千軍', '孫尚香', '地震天裂', '華雄', '輕勇飛鈴',
+        '震天虎', '孫策', '雙斧旋風', '呂玲綺', '蝶影飛舞', '黃蓋', '如火燎原', '呂蒙', '威震蒼穹',
+        '董卓', '閃炫獅', '萬箭穿心', '蔡琰', '瞬移暴擊', '袁紹', '混亂降法', '太史慈', '遠交近攻',
+        '關羽', '寒刺熊', '連環幻影', '祝融', '一錘定音', '張郃', '怒髮衝冠', '張遼', '笑裡藏刀'
+      ],
+      2: [
+        '小喬', '震天虎', '音律齊鳴', '甄宓', '怒吼威脅', '烈刃之息', '呂蒙', '百花飄零', '貂蟬',
+        '怒潮風斬', '袁紹', '炎鹿', '電閃雷鳴', '威震蒼穹', '董卓', '橫掃千軍', '趙雲', '地震天裂',
+        '黃蓋', '風捲殘雲', '雙斧旋風', '閃炫獅', '呂玲綺', '怒髮衝冠', '嶄露鋒芒', '郭嘉', '輕勇飛鈴',
+        '關銀屏', '如火燎原', '甄宓', '瞬移暴擊', '寒刺熊', '小喬', '音律齊鳴', '華雄', '笑裡藏刀',
+        '祝融', '怒潮風斬', '孫尚香', '蝶影飛舞', '董卓', '震天虎', '連環幻影', '張郃', '遠交近攻'
+      ],
+      3: [
+        '袁紹', '連環火攻', '呂蒙', '威震蒼穹', '小喬', '冰魄降臨', '羽石精靈', '甄宓', '怒潮風斬',
+        '蔡琰', '音律齊鳴', '張飛', '烈刃之息', '張郃', '怒髮衝冠', '黃忠', '一錘定音', '閃炫獅',
+        '孫策', '雙斧旋風', '呂玲綺', '瞬移暴擊', '混亂降法', '華雄', '橫掃千軍', '典韋', '輕勇飛鈴',
+        '張遼', '炎鹿', '笑裡藏刀', '黃蓋', '地震天裂', '貂蟬', '風捲殘雲', '祝融', '連環幻影',
+        '周瑜', '百花飄零', '夏侯惇', '勢如破竹', '寒刺熊', '關銀屏', '蝶影飛舞', '電閃雷鳴', '大喬'
+      ]
+    };
+
+    // 【第3彈】3組隨機換條（344~388、293~337、152~186接102~111，共135張）
+    const DEFAULT_SEQUENCES_S3 = {
+      1: [
+        '怒潮風斬', '華雄', '裂刃之息', '馬雲祿', '威震蒼穹', '大喬', '連環火攻', '關銀屏', '蝶影飛舞', '震天虎',
+        '關羽', '百花飄零', '黃蓋', '風捲殘雲', '貂蟬', '怒髮衝冠', '孫尚香', '冰魄降臨', '閃炫獅',
+        '小喬', '連環幻影', '甄宓', '草船借箭', '袁紹', '雙斧旋風', '呂玲綺', '炎鹿', '電閃雷鳴',
+        '張郃', '笑裡藏刀', '左慈', '輕勇飛鈴', '夏侯惇', '混亂陣法', '祝融', '寒刺熊', '瞬移暴擊',
+        '孫策', '裂刃之息', '華雄', '遠交近攻', '關銀屏', '如火燎原', '趙雲', '震天虎'
+      ],
+      2: [
+        '蝶影飛舞', '張飛', '百花飄零', '黃蓋', '怒潮風斬', '袁紹', '風捲殘雲', '大喬', '炎鹿',
+        '威震蒼穹', '甄宓', '連環幻影', '馬雲祿', '雙斧旋風', '貂蟬', '草船借箭', '孫尚香', '電閃雷鳴',
+        '閃炫獅', '典韋', '一錘定音', '張郃', '輕勇飛鈴', '夏侯惇', '怒潮風斬', '呂玲綺', '嶄露鋒芒',
+        '寒刺熊', '小喬', '瞬間爆擊', '張遼', '笑裡藏刀', '華雄', '怒吼威脅', '關銀屏', '連環幻影',
+        '震天虎', '左慈', '威震蒼穹', '馬超', '裂刃之息', '黃蓋', '混亂陣法', '祝融', '百花飄零'
+      ],
+      3: [
+        '郭嘉', '閃炫獅', '蝶影飛舞', '太史慈', '遠交近攻', '甄宓', '如火燎原', '貂蟬', '風捲殘雲',
+        '馬雲祿', '一錘定音', '羽石精靈', '夏侯惇', '電閃雷鳴', '張郃', '怒潮風斬', '呂玲綺', '雙斧旋風',
+        '孫策', '輕勇飛鈴', '大喬', '炎鹿', '橫槍躍馬', '祝融', '草船借箭', '華雄', '連環幻影',
+        '周瑜', '笑裡藏刀', '袁紹', '勢如破竹', '寒刺熊', '張遼', '風捲殘雲', '黃蓋', '瞬移暴擊',
+        '張郃', '怒髮衝冠', '蝶影飛舞', '甄宓', '冰魄降臨', '小喬', '震天虎', '裂刃之息', '天妒纏鎖'
+      ]
+    };
+
+    // 【第4彈】9組隨機換條（每組45張，共405張）
+    const DEFAULT_SEQUENCES_S4 = {
+      1: [
+        '一錘定音', '馬雲祿', '蝶影飛舞', '曹炎兵', '混亂陣法', '關銀屏', '風捲殘雲', '周泰', '震天虎',
+        '遠交近攻', '祝融', '雪羽飄零', '呂玲綺', '裂刃之息', '步練師', '瞬間爆擊', '大喬', '閃炫獅',
+        '翻天覆地', '夏侯惇', '百花飄零', '左慈', '笑裡藏刀', '甘寧', '草船借箭', '袁紹', '炎鹿',
+        '輕勇飛鈴', '小喬', '地火轟雷', '甄宓', '天妒纏鎖', '張郃', '橫槍躍馬', '郭嘉', '震天虎',
+        '電閃雷鳴', '孫尚香', '如火燎原', '關銀屏', '蝶影飛舞', '馬雲祿', '威震蒼穹', '祝融', '寒刺熊'
+      ],
+      2: [
+        '風捲殘雲', '曹炎兵', '草船借箭', '袁紹', '輕勇飛鈴', '周泰', '威震蒼穹', '大喬', '震天虎',
+        '翻天覆地', '張郃', '蝶影飛舞', '步練師', '電閃雷鳴', '馬超', '怒髮衝冠', '關銀屏', '炎鹿',
+        '瞬間爆擊', '左慈', '地火轟雷', '貂蟬', '如火燎原', '呂玲綺', '裂刃之息', '關羽', '閃炫獅',
+        '嶄露鋒芒', '甄宓', '雪羽飄零', '夏侯惇', '百花飄零', '小喬', '笑裡藏刀', '孫尚香', '寒刺熊',
+        '勢如破竹', '袁紹', '輕勇飛鈴', '周瑜', '蝶影飛舞', '曹炎兵', '草船借箭', '張郃', '炎鹿'
+      ],
+      3: [
+        '怒吼威脅', '袁紹', '地火轟雷', '郭嘉', '瞬間爆擊', '曹炎兵', '雪羽飄零', '張郃', '寒刺熊',
+        '輕勇飛鈴', '馬雲祿', '笑裡藏刀', '馬超', '混亂陣法', '甄宓', '一錘定音', '周泰', '震天虎',
+        '電閃雷鳴', '貂蟬', '草船借箭', '祝融', '橫槍躍馬', '步練師', '風捲殘雲', '呂玲綺', '閃炫獅',
+        '天妒纏鎖', '太史慈', '裂刃之息', '典韋', '威震蒼穹', '夏侯惇', '如火燎原', '曹炎兵', '炎鹿',
+        '瞬間爆擊', '左慈', '遠交近攻', '袁紹', '翻天覆地', '孫尚香', '輕勇飛鈴', '張飛', '震天虎'
+      ],
+      4: [
+        '瞬間爆擊', '呂玲綺', '天妒纏鎖', '曹炎兵', '裂刃之息', '馬雲祿', '遠交近攻', '夏侯惇', '炎鹿',
+        '草船借箭', '甄宓', '百花飄零', '周泰', '地火轟雷', '袁紹', '勢如破竹', '孫尚香', '閃炫獅',
+        '輕勇飛鈴', '步練師', '威震蒼穹', '張郃', '如火燎原', '甘寧', '蝶影飛舞', '左慈', '寒刺熊',
+        '電閃雷鳴', '關銀屏', '翻天覆地', '貂蟬', '遠交近攻', '周瑜', '風捲殘雲', '呂玲綺', '羽石精靈',
+        '怒髮衝冠', '祝融', '裂刃之息', '小喬', '一錘定音', '夏侯惇', '翻天覆地', '張遼', '震天虎'
+      ],
+      5: [
+        '威震蒼穹', '馬雲祿', '電閃雷鳴', '祝融', '怒吼威脅', '關銀屏', '風捲殘雲', '周泰', '震天虎',
+        '雪羽飄零', '大喬', '瞬間爆擊', '呂玲綺', '如火燎原', '太史慈', '裂刃之息', '步練師', '閃炫獅',
+        '地火轟雷', '夏侯惇', '翻天覆地', '甄宓', '百花飄零', '左慈', '一錘定音', '袁紹', '羽石精靈',
+        '怒髮衝冠', '貂蟬', '輕勇飛鈴', '郭嘉', '蝶影飛舞', '張郃', '混亂陣法', '祝融', '寒刺熊',
+        '笑裡藏刀', '小喬', '電閃雷鳴', '關銀屏', '雪羽飄零', '張遼', '風捲殘雲', '張飛', '震天虎'
+      ],
+      6: [
+        '笑裡藏刀', '張郃', '怒髮衝冠', '張遼', '穿雲裂石', '小喬', '電閃雷鳴', '甄宓', '寒刺熊',
+        '連環火攻', '貂蟬', '風捲殘雲', '周泰', '一錘定音', '呂玲綺', '雪羽飄零', '祝融', '羽石精靈',
+        '裂刃之息', '馬雲祿', '嶄露鋒芒', '夏侯惇', '混亂陣法', '甘寧', '瞬間爆擊', '關羽', '閃炫獅',
+        '遠交近攻', '袁紹', '草船借箭', '輕勇飛鈴', '步練師', '威震蒼穹', '張郃', '如火燎原', '炎鹿',
+        '太史慈', '笑裡藏刀', '左慈', '風捲殘雲', '怒吼威脅', '一錘定音', '電閃雷鳴', '怒髮衝冠', '震天虎'
+      ],
+      7: [
+        '翻天覆地', '呂玲綺', '裂刃之息', '周泰', '一錘定音', '曹炎兵', '怒髮衝冠', '夏侯惇', '羽石精靈',
+        '百花飄零', '步練師', '風捲殘雲', '大喬', '草船借箭', '袁紹', '輕勇飛鈴', '左慈', '閃炫獅',
+        '瞬間爆擊', '貂蟬', '雪羽飄零', '張郃', '笑裡藏刀', '張飛', '電閃雷鳴', '甄宓', '震天虎',
+        '混亂陣法', '關銀屏', '蝶影飛舞', '小喬', '穿雲裂石', '張遼', '如火燎原', '呂玲綺', '炎鹿',
+        '裂刃之息', '典韋', '地火轟雷', '祝融', '連環火攻', '夏侯惇', '百花飄零', '馬雲祿', '寒刺熊'
+      ],
+      8: [
+        '雪羽飄零', '呂玲綺', '裂刃之息', '馬雲祿', '橫槍躍馬', '張遼', '翻天覆地', '夏侯惇', '炎鹿',
+        '百花飄零', '小喬', '威震蒼穹', '曹炎兵', '怒髮衝冠', '袁紹', '輕勇飛鈴', '步練師', '震天虎',
+        '地火轟雷', '大喬', '勢如破竹', '張郃', '笑裡藏刀', '典韋', '蝶影飛舞', '左慈', '閃炫獅',
+        '草船借箭', '關銀屏', '一錘定音', '小喬', '遠交近攻', '孫尚香', '如火燎原', '呂玲綺', '羽石精靈',
+        '裂刃之息', '周泰', '穿雲裂石', '甄宓', '混亂陣法', '夏侯惇', '百花飄零', '馬雲祿', '寒刺熊'
+      ],
+      9: [
+        '威震蒼穹', '馬超', '雪羽飄零', '袁紹', '輕勇飛鈴', '周瑜', '地火轟雷', '祝融', '震天虎',
+        '連環火攻', '張郃', '笑裡藏刀', '步練師', '蝶影飛舞', '曹炎兵', '怒髮衝冠', '關銀屏', '炎鹿',
+        '瞬間爆擊', '左慈', '嶄露鋒芒', '大喬', '翻天覆地', '呂玲綺', '裂刃之息', '周泰', '閃炫獅',
+        '一錘定音', '張遼', '草船借箭', '夏侯惇', '百花飄零', '小喬', '威震蒼穹', '甄宓', '寒刺熊',
+        '如火燎原', '袁紹', '輕勇飛鈴', '關羽', '地火轟雷', '孫尚香', '怒髮衝冠', '張郃', '羽石精靈'
+      ]
+    };
+
+    // 【第5彈】9組（會順接或反接，單組卡序順走，依實拍1～9校對版，共405張）
+    const DEFAULT_SEQUENCES_S5 = {
+      1: [
+        '夏侯惇', '鋒芒所向', '劉羽禪', '輕勇飛鈴', '郭嘉', '刀鋒之影', '羽石精靈', '甄宓', '雪羽飄零',
+        '魯肅', '電閃雷鳴', '小喬', '穿雲裂石', '袁紹', '翻天覆地', '寒刺熊', '周泰', '風捲殘雲',
+        '步練師', '百花飄零', '貂蟬', '如火燎原', '張郃', '裂刃之息', '少年曹操', '蝶影飛舞', '炎鹿',
+        '劉羽禪', '天妒纏鎖', '大喬', '暴雷之舞', '徐晃', '輕勇飛鈴', '甄宓', '草船借箭', '袁紹',
+        '一錘定音', '于禁', '閃炫獅', '虎嘯龍吟', '關銀屏', '鋒芒所向', '呂玲綺', '電閃雷鳴', '馬雲祿'
+      ],
+      2: [
+        '威震蒼穹', '馬雲祿', '暴雷之舞', '劉羽禪', '草船借箭', '閃炫獅', '少年曹操', '百花飄零', '周瑜',
+        '風捲殘雲', '呂玲綺', '雪羽飄零', '張郃', '大刀闊斧', '袁紹', '輕勇飛鈴', '小喬', '震天虎',
+        '刀鋒之影', '甄宓', '鋒芒所向', '貂蟬', '穿雲裂石', '左慈', '滔滔不絕', '王異', '天妒纏鎖',
+        '劉羽禪', '炎鹿', '電閃雷鳴', '周泰', '威震蒼穹', '大喬', '鋒芒所向', '關銀屏', '笑裡藏刀',
+        '張飛', '蝶影飛舞', '祝融', '一擊必殺', '袁紹', '如火燎原', '寒刺熊', '于禁', '輕勇飛鈴'
+      ],
+      3: [
+        '電閃雷鳴', '小喬', '一錘定音', '劉羽禪', '混亂陣法', '馬超', '暴雷之舞', '左慈', '風捲殘雲',
+        '關銀屏', '勢如破竹', '魯肅', '笑裡藏刀', '周泰', '輕勇飛鈴', '袁紹', '雪羽飄零', '祝融',
+        '羽石精靈', '裂刃之息', '郭嘉', '威震蒼穹', '呂玲綺', '草船借箭', '王異', '穿雲裂石', '于禁',
+        '百花飄零', '劉羽禪', '雪羽飄零', '張郃', '炎鹿', '一錘定音', '徐晃', '笑裡藏刀', '關銀屏',
+        '大刀闊斧', '夏侯惇', '蝶影飛舞', '馬雲祿', '刀鋒之影', '甘寧', '鋒芒所向', '震天虎', '周瑜'
+      ],
+      4: [
+        '刀鋒之影', '魯肅', '翻天覆地', '劉羽禪', '風捲殘雲', '張飛', '百花飄零', '羽石精靈', '大喬',
+        '雪羽飄零', '貂蟬', '一錘定音', '小喬', '橫槍躍馬', '王異', '混亂陣法', '袁紹', '輕勇飛鈴',
+        '左慈', '威震蒼穹', '魯肅', '翻天覆地', '呂玲綺', '裂刃之息', '周泰', '電閃雷鳴', '許褚',
+        '震天虎', '大刀闊斧', '劉羽禪', '暴雷之舞', '徐晃', '蝶影飛舞', '夏侯惇', '如火燎原', '張郃',
+        '刀鋒之影', '于禁', '百花飄零', '袁紹', '草船借箭', '甘寧', '滔滔不絕', '馬雲祿', '寒刺熊'
+      ],
+      5: [
+        '夏侯惇', '翻天覆地', '張郃', '一錘定音', '徐晃', '風捲殘雲', '炎鹿', '劉羽禪', '草船借箭',
+        '呂玲綺', '橫槍躍馬', '袁紹', '百花飄零', '貂蟬', '雪羽飄零', '甄宓', '連環火攻', '關銀屏',
+        '刀鋒之影', '炎鹿', '魯肅', '電閃雷鳴', '劉羽禪', '怒吼威脅', '大喬', '威震蒼穹', '步練師',
+        '滔滔不絕', '震天虎', '呂玲綺', '混亂陣法', '王異', '輕勇飛鈴', '于禁', '暴雷之舞', '許褚',
+        '大刀闊斧', '張郃', '風捲殘雲', '關羽', '閃炫獅', '蝶影飛舞', '貂蟬', '如火燎原', '甄宓'
+      ],
+      6: [
+        '滔滔不絕', '袁紹', '鋒芒所向', '甄宓', '混亂陣法', '閃炫獅', '小喬', '輕勇飛鈴', '王異',
+        '連環火攻', '寒刺熊', '步練師', '暴雷之舞', '劉羽禪', '草船借箭', '寒刺熊', '許褚', '威震蒼穹',
+        '周泰', '裂刃之息', '關銀屏', '一錘定音', '左慈', '炎鹿', '翻天覆地', '夏侯惇', '怒吼威脅',
+        '祝融', '百花飄零', '于禁', '閃炫獅', '雪羽飄零', '袁紹', '電閃雷鳴', '馬雲祿', '威震蒼穹',
+        '張郃', '如火燎原', '呂玲綺', '虎嘯龍吟', '震天虎', '徐晃', '笑裡藏刀', '王異', '輕勇飛鈴'
+      ],
+      7: [
+        '鋒芒所向', '貂蟬', '輕勇飛鈴', '關羽', '風捲殘雲', '魯肅', '裂刃之息', '小喬', '閃炫獅',
+        '蝶影飛舞', '劉羽禪', '連環火攻', '大喬', '翻天覆地', '震天虎', '張飛', '一錘定音', '關銀屏',
+        '一擊必殺', '寒刺熊', '周泰', '百花飄零', '甄宓', '如火燎原', '閃炫獅', '步練師', '威震蒼穹',
+        '張郃', '雪羽飄零', '袁紹', '刀鋒之影', '于禁', '震天虎', '勢如破竹', '呂玲綺', '如火燎原',
+        '祝融', '輕勇飛鈴', '郭嘉', '笑裡藏刀', '劉羽禪', '草船借箭', '甘寧', '鋒芒所向', '寒刺熊'
+      ],
+      8: [
+        '馬雲祿', '風捲殘雲', '馬超', '暴雷之舞', '左慈', '百花飄零', '貂蟬', '天妒纏鎖', '閃炫獅',
+        '小喬', '電閃雷鳴', '魯肅', '大刀闊斧', '袁紹', '一錘定音', '周瑜', '橫槍躍馬', '夏侯惇',
+        '雪羽飄零', '張郃', '滔滔不絕', '周泰', '輕勇飛鈴', '劉羽禪', '混亂陣法', '震天虎', '徐晃',
+        '刀鋒之影', '甄宓', '虎嘯龍吟', '炎鹿', '關銀屏', '風捲殘雲', '于禁', '蝶影飛舞', '祝融',
+        '如火燎原', '貂蟬', '怒吼威脅', '寒刺熊', '步練師', '笑裡藏刀', '夏侯惇', '草船借箭', '魯肅'
+      ],
+      9: [
+        '小喬', '暴雷之舞', '劉羽禪', '大刀闊斧', '夏侯惇', '一錘定音', '關羽', '羽石精靈', '一擊必殺',
+        '魯肅', '裂刃之息', '周泰', '蝶影飛舞', '關銀屏', '如火燎原', '大喬', '鋒芒所向', '寒刺熊',
+        '步練師', '刀鋒之影', '呂玲綺', '勢如破竹', '炎鹿', '于禁', '暴雷之舞', '少年曹操', '威震蒼穹',
+        '貂蟬', '草船借箭', '閃炫獅', '左慈', '滔滔不絕', '夏侯惇', '混亂陣法', '震天虎', '小喬',
+        '電閃雷鳴', '祝融', '羽石精靈', '蝶影飛舞', '炎鹿', '馬超', '周泰', '甄宓', '羽石精靈'
+      ]
+    };
+
+    // 【第6彈】8組（每組50張，共400張，#137 改為魏延）
+    const DEFAULT_SEQUENCES_S6 = {
+      1: [
+        '大喬', '改天換地', '徐晃', '輕勇飛鈴', '呂玲綺', '羽石精靈', '蝶影飛舞', '祝融', '草船借箭', '閃炫獅',
+        '龐統', '風捲殘雲', '大喬', '穿雲裂石', '王異', '電閃雷鳴', '郭嘉', '大刀闊斧', '魯肅', '弦外之音',
+        '周泰', '翻天覆地', '祝融', '刀鋒之影', '于禁', '輕勇飛鈴', '甄宓', '怒吼威脅', '震天虎', '少年曹操',
+        '烈刃之息', '關銀屏', '鋒芒所向', '周泰', '風捲殘雲', '呂玲綺', '如火燎原', '祝融', '百花飄零', '步練師',
+        '寒刺熊', '隻手遮天', '大喬', '蝶影飛舞', '貂蟬', '連環火攻', '魏延', '滔滔不絕', '魯肅', '炎鹿'
+      ],
+      2: [
+        '混亂降法', '吳國太', '烈刃之息', '關羽', '羽石精靈', '翻天覆地', '呂玲綺', '雪羽飄零', '魯肅', '百花飄零',
+        '龐統', '滔滔不絕', '大喬', '風捲殘雲', '賈詡', '蝶影飛舞', '貂蟬', '大刀闊斧', '震天虎', '周泰',
+        '輕勇飛鈴', '炎鹿', '魯肅', '草船借箭', '王異', '弦外之音', '于禁', '電閃雷鳴', '甄宓', '斬草除根',
+        '關銀屏', '亢龍有悔', '左慈', '刀鋒之影', '呂玲綺', '改天換地', '祝融', '羽石精靈', '烈刃之息', '魏延',
+        '輕勇飛鈴', '大喬', '雪羽飄零', '閃炫獅', '許褚', '百花飄零', '貂蟬', '風捲殘雲', '徐晃', '連環火攻'
+      ],
+      3: [
+        '左慈', '弦外之音', '大喬', '鋒芒所向', '王異', '刀鋒之影', '龐統', '風捲殘雲', '炎鹿', '魯肅',
+        '烈刃之息', '于禁', '震天虎', '隻手遮天', '關銀屏', '大刀闊斧', '小喬', '輕勇飛鈴', '甄宓', '天妒纏鎖',
+        '祝融', '百花飄零', '于禁', '滔滔不絕', '呂玲綺', '如火燎原', '寒刺熊', '許褚', '蝶影飛舞', '貂蟬',
+        '電閃雷鳴', '徐晃', '風捲殘雲', '大喬', '炎鹿', '蝶影飛舞', '魏延', '烈刃之息', '王異', '亢龍有悔',
+        '魯肅', '怒吼威脅', '郭嘉', '刀鋒之影', '關銀屏', '一擊必殺', '閃炫獅', '馬雲祿', '弦外之音', '甄宓'
+      ],
+      4: [
+        '電閃雷鳴', '王異', '烈刃之息', '小喬', '閃炫獅', '虎嘯龍吟', '甄宓', '混亂降法', '魏延', '輕勇飛鈴',
+        '吳國太', '刀鋒之影', '左慈', '亢龍有悔', '呂玲綺', '弦外之音', '許褚', '烈刃之息', '貂蟬', '雪羽飄零',
+        '震天虎', '馬雲祿', '風捲殘雲', '大喬', '百花飄零', '關銀屏', '改天換地', '周瑜', '輕勇飛鈴', '魯肅',
+        '斬草除根', '祝融', '蝶影飛舞', '龐統', '寒刺熊', '鋒芒所向', '甄宓', '滔滔不絕', '羽石精靈', '吳國太',
+        '電閃雷鳴', '步練師', '刀鋒之影', '呂玲綺', '天妒纏鎖', '甘寧', '閃炫獅', '王異', '混亂降法', '魏延'
+      ],
+      5: [
+        '魯肅', '蝶影飛舞', '炎鹿', '關銀屏', '滔滔不絕', '馬雲祿', '如火燎原', '甄宓', '炎鹿', '電閃雷鳴',
+        '祝融', '虎嘯龍吟', '寒刺熊', '小喬', '輕勇飛鈴', '呂玲綺', '草船借箭', '王異', '刀鋒之影', '龐統',
+        '風捲殘雲', '大喬', '勢如破竹', '祝融', '烈刃之息', '馬雲祿', '弦外之音', '魯肅', '亢龍有悔', '震天虎',
+        '顏良', '百花飄零', '貂蟬', '羽石精靈', '輕勇飛鈴', '郭嘉', '蝶影飛舞', '甄宓', '大刀闊斧', '關銀屏',
+        '百花飄零', '龐統', '鋒芒所向', '呂玲綺', '電閃雷鳴', '步練師', '滔滔不絕', '吳國太', '隻手遮天', '寒刺熊'
+      ],
+      6: [
+        '張飛', '刀鋒之影', '大喬', '改天換地', '王異', '風捲殘雲', '于禁', '烈刃之息', '魯肅', '如火燎原',
+        '祝融', '如火燎原', '步練師', '輕勇飛鈴', '甄宓', '草船借箭', '閃炫獅', '賈詡', '百花飄零', '關銀屏',
+        '炎鹿', '弦外之音', '左慈', '蝶影飛舞', '呂玲綺', '翻天覆地', '貂蟬', '風捲殘雲', '魏延', '混亂降法',
+        '大喬', '斬草除根', '震天虎', '關羽', '電閃雷鳴', '王異', '輕勇飛鈴', '小喬', '刀鋒之影', '魯肅',
+        '連環火攻', '吳國太', '烈刃之息', '馬雲祿', '寒刺熊', '雪羽飄零', '甄宓', '滔滔不絕', '許褚', '百花飄零'
+      ],
+      7: [
+        '龐統', '烈刃之息', '甄宓', '混亂降法', '吳國太', '滔滔不絕', '小喬', '百花飄零', '呂玲綺', '震天虎',
+        '斬草除根', '關銀屏', '刀鋒之影', '步練師', '蝶影飛舞', '大喬', '亢龍有悔', '王異', '風捲殘雲', '徐晃',
+        '電閃雷鳴', '魯肅', '雪羽飄零', '寒刺熊', '甘寧', '滔滔不絕', '魏延', '刀鋒之影', '甄宓', '草船借箭',
+        '貂蟬', '炎鹿', '關銀屏', '翻天覆地', '郭嘉', '閃炫獅', '一擊必殺', '呂玲綺', '改天換地', '吳國太',
+        '蝶影飛舞', '步練師', '草船借箭', '呂玲綺', '輕勇飛鈴', '大喬', '鋒芒所向', '王異', '穿雲裂石', '周泰'
+      ],
+      8: [
+        '風捲殘雲', '魯肅', '勢如破竹', '祝融', '蝶影飛舞', '龐統', '弦外之音', '甄宓', '如火燎原', '周瑜',
+        '電閃雷鳴', '關銀屏', '混亂降法', '震天虎', '顏良', '輕勇飛鈴', '小喬', '刀鋒之影', '呂玲綺', '連環火攻',
+        '王異', '電閃雷鳴', '馬雲祿', '烈刃之息', '大喬', '雪羽飄零', '貂蟬', '滔滔不絕', '張飛', '寒刺熊',
+        '隻手遮天', '魯肅', '鋒芒所向', '關銀屏', '百花飄零', '魏延', '風捲殘雲', '甄宓', '亢龍有悔', '吳國太',
+        '蝶影飛舞', '步練師', '草船借箭', '呂玲綺', '輕勇飛鈴', '少年曹操', '電閃雷鳴', '貂蟬', '改天換地', '閃炫獅'
+      ]
+    };
+
+    const SEASON_CONFIGS = {
+      2: {
+        id: 2,
+        title: '《三國幻戰》第2彈 A管卡序查詢與推估',
+        badgeText: '2',
+        statsText: '3組隨機換條（135張）',
+        ruleDesc: '第2彈換條規則：3組隨機換條（每條45張，抽完條尾主要接任一組第1張，低機率從中間接續）',
+        groupCount: 3,
+        switchMode: 'random_3',
+        sequences: DEFAULT_SEQUENCES_S2,
+        demos: [
+          { label: '範例1（蔡琰前）', c1: '閃炫獅', c2: '萬箭穿心' },
+          { label: '範例2（太史慈前）', c1: '袁紹', c2: '混亂降法' }
+        ]
+      },
+      3: {
+        id: 3,
+        title: '《三國幻戰》第3彈 A管卡序查詢與推估',
+        badgeText: '3',
+        statsText: '3組隨機換條（135張）',
+        ruleDesc: '第3彈換條規則：3組隨機換條（每條45張，抽完條尾主要接任一組第1張，低機率從中間接續）',
+        groupCount: 3,
+        switchMode: 'random_3',
+        sequences: DEFAULT_SEQUENCES_S3,
+        demos: [
+          { label: '範例1（關羽前）', c1: '蝶影飛舞', c2: '震天虎' },
+          { label: '範例2（多組蝶影）', c1: '閃炫獅', c2: '蝶影飛舞' }
+        ]
+      },
+      4: {
+        id: 4,
+        title: '《三國幻戰》第4彈 A管卡序查詢與推估',
+        badgeText: '4',
+        statsText: '9組隨機換條（405張）',
+        ruleDesc: '第4彈換條規則：9組隨機換條（每條45張，抽完條尾主要接任一組第1張，低機率從中間接續）',
+        groupCount: 9,
+        switchMode: 'random_9',
+        sequences: DEFAULT_SEQUENCES_S4,
+        demos: [
+          { label: '範例1（甘寧前）', c1: '左慈', c2: '笑裡藏刀' },
+          { label: '範例2（多組命中）', c1: '袁紹', c2: '輕勇飛鈴' }
+        ]
+      },
+      5: {
+        id: 5,
+        title: '《三國幻戰》第5彈 A管卡序查詢與推估',
+        badgeText: '5',
+        statsText: '9組順接或反接（405張）',
+        ruleDesc: '第5彈換條規則：每條45張，換條時組與組會順接（如1→2）或反接（如2→1），不一定從第1張開始接（但機率不高），單條內卡序順走',
+        groupCount: 9,
+        switchMode: 'forward_or_reverse_group',
+        sequences: DEFAULT_SEQUENCES_S5,
+        demos: [
+          { label: '範例1（實拍第1組）', c1: '夏侯惇', c2: '鋒芒所向' },
+          { label: '範例2（第9組一擊必殺）', c1: '羽石精靈', c2: '一擊必殺' }
+        ]
+      },
+      6: {
+        id: 6,
+        title: '《三國幻戰》第6彈 A管卡序查詢與推估',
+        badgeText: '6',
+        statsText: '8組 × 50張（400張）',
+        ruleDesc: '第6彈換條規則：每50張換條，約90%機率順接下一組（1→2→…），約10%機率跳組，不一定從第1張開始接（但機率不高）',
+        groupCount: 8,
+        switchMode: 's6_90_forward',
+        sequences: DEFAULT_SEQUENCES_S6,
+        demos: [
+          { label: '範例1（龐統前）', c1: '草船借箭', c2: '閃炫獅' },
+          { label: '範例2（#137 魏延）', c1: '炎鹿', c2: '蝶影飛舞' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. 應用程式狀態與防呆查詢工具
+    // =========================================================================
+    let currentSeason = 2;
+    let activeGroup = 1;
+    let highlightedSlots = [];
+
+    function getSeasonSequences() {
+      return SEASON_CONFIGS[currentSeason].sequences;
+    }
+
+    // 取得目前彈數實際出現的所有不重複卡名（沒有的卡絕不出現提示詞與選單）
+    function getAllUniqueCardNamesForCurrentSeason() {
+      const seqs = getSeasonSequences();
+      const set = new Set();
+      Object.values(seqs).forEach(arr => {
+        arr.forEach(card => {
+          if (card && card.trim()) set.add(card.trim());
+        });
+      });
+      return Array.from(set);
+    }
+
+    function getGroupStartNumber(groupId) {
+      const seqs = getSeasonSequences();
+      let offset = 1;
+      for (let g = 1; g < groupId; g++) {
+        offset += (seqs[g] ? seqs[g].length : 0);
+      }
+      return offset;
+    }
+
+    function formatSlotNo(num) {
+      return '#' + String(num).padStart(3, '0');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. 動態圖例渲染（只有該彈實際有出現的獎項卡片才會顯示提示詞）
+    // =========================================================================
+    function renderDynamicLegend() {
+      const availableCards = new Set(getAllUniqueCardNamesForCurrentSeason());
+      const goldInSeason = Array.from(GOLD_HEROES).filter(c => availableCards.has(c));
+      const midInSeason = Array.from(MID_PRIZE_CARDS).filter(c => availableCards.has(c));
+      const smallInSeason = Array.from(SMALL_PRIZE_CARDS).filter(c => availableCards.has(c));
+
+      const legendBar = document.getElementById('legendBar');
+      let html = `<span class="text-slate-400 mr-1">本彈圖例與獎項：</span>`;
+
+      if (goldInSeason.length > 0) {
+        html += `<span class="card-badge-gold rounded-full px-2.5 py-0.5 font-semibold" title="${goldInSeason.join('、')}">★ A賞（${goldInSeason.join('、')}）</span>`;
+      }
+      if (midInSeason.length > 0) {
+        html += `<span class="card-badge-mid-prize rounded-full px-2.5 py-0.5 font-semibold">◆ B賞（${midInSeason.join('、')}）</span>`;
+      }
+      if (smallInSeason.length > 0) {
+        html += `<span class="card-badge-small-prize rounded-full px-2.5 py-0.5 font-semibold">● C賞（${smallInSeason.join('、')}）</span>`;
+      }
+
+      html += `
+        <span class="card-badge-male rounded-full px-2.5 py-0.5 font-semibold">男角（藍）</span>
+        <span class="card-badge-female rounded-full px-2.5 py-0.5 font-semibold">女角（粉紅）</span>
+        <span class="card-badge-pet rounded-full px-2.5 py-0.5 font-semibold">寵物（綠）</span>
+        <span class="card-badge-yellow-skill rounded-full px-2.5 py-0.5 font-semibold">指定技能（淺黃）</span>
+        <span class="card-badge-skill rounded-full px-2.5 py-0.5 font-semibold">一般技能</span>
+      `;
+      legendBar.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. 彈數切換與介面初始化
+    // =========================================================================
+    function switchSeason(seasonId) {
+      currentSeason = seasonId;
+      activeGroup = 1;
+      highlightedSlots = [];
+
+      const cfg = SEASON_CONFIGS[seasonId];
+      document.getElementById('seasonBadge').textContent = cfg.badgeText;
+      document.getElementById('pageTitle').textContent = cfg.title;
+      document.getElementById('seasonStatsBadge').textContent = cfg.statsText;
+      document.getElementById('seasonRuleDesc').textContent = cfg.ruleDesc;
+
+      document.querySelectorAll('.season-btn').forEach(btn => {
+        const s = Number(btn.getAttribute('data-season'));
+        if (s === seasonId) {
+          btn.className = 'season-btn rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow transition';
+        } else {
+          btn.className = 'season-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition';
+        }
+      });
+
+      const demoContainer = document.getElementById('demoButtons');
+      demoContainer.innerHTML = cfg.demos.map(d => `
+        <button
+          type="button"
+          onclick="applyDemo('${escapeHtml(d.c1)}', '${escapeHtml(d.c2)}')"
+          class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-amber-400/50 hover:text-amber-300"
+        >
+          ${escapeHtml(d.label)}
+        </button>
+      `).join('');
+
+      renderDynamicLegend();
+
+      // 切換彈數時若前兩張不存在於新彈數，自動清空避免跨彈殘留
+      const validSet = new Set(getAllUniqueCardNamesForCurrentSeason());
+      const c1 = document.getElementById('card1Input').value.trim();
+      const c2 = document.getElementById('card2Input').value.trim();
+      if ((c1 && !validSet.has(c1)) || (c2 && !validSet.has(c2))) {
+        resetAllInputs();
+      } else {
+        updateCard3Visibility();
+        runSearch(false);
+      }
+
+      renderGroupTabs();
+      renderCardGrid();
+    }
+
+    // =========================================================================
+    // 6. 輸入框聯想選單與「第三張卡」顯示控制
+    // =========================================================================
+    function updateInputBadge(slotNum) {
+      const inputEl = document.getElementById(`card${slotNum}Input`);
+      const badgeEl = document.getElementById(`card${slotNum}MetaBadge`);
+      const val = inputEl.value.trim();
+      const validSet = new Set(getAllUniqueCardNamesForCurrentSeason());
+
+      if (!val || !validSet.has(val)) {
+        badgeEl.classList.add('hidden');
+        return;
+      }
+      const meta = getCardMeta(val);
+      badgeEl.textContent = meta.category;
+      badgeEl.className = `rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`;
+    }
+
+    function updateCard3Visibility() {
+      const validSet = new Set(getAllUniqueCardNamesForCurrentSeason());
+      const c1 = document.getElementById('card1Input').value.trim();
+      const c2 = document.getElementById('card2Input').value.trim();
+      const c3Box = document.getElementById('card3Container');
+
+      // 必須前 2 張都輸入完成（且存在於本彈）才會出現第 3 張追蹤輸入欄
+      if (c1 && c2 && validSet.has(c1) && validSet.has(c2)) {
+        c3Box.classList.remove('hidden');
+      } else {
+        c3Box.classList.add('hidden');
+        document.getElementById('card3Input').value = '';
+        updateInputBadge(3);
+      }
+    }
+
+    function renderDropdown(slotNum) {
+      const inputEl = document.getElementById(`card${slotNum}Input`);
+      const dropdownEl = document.getElementById(`card${slotNum}Dropdown`);
+      const keyword = inputEl.value.trim();
+      const allNames = getAllUniqueCardNamesForCurrentSeason();
+
+      const filtered = keyword
+        ? allNames.filter(name => name.includes(keyword))
+        : allNames;
+
+      if (filtered.length === 0) {
+        dropdownEl.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">第${currentSeason}彈無符合「${escapeHtml(keyword)}」的卡片</div>`;
+        dropdownEl.classList.remove('hidden');
+        return;
+      }
+
+      dropdownEl.innerHTML = filtered.map(name => {
+        const meta = getCardMeta(name);
+        return `
+          <button
+            type="button"
+            onmousedown="selectCardFromDropdown(${slotNum}, '${escapeHtml(name)}')"
+            class="flex w-full items-center justify-between px-3.5 py-2 text-left text-xs transition hover:bg-slate-800 sm:text-sm"
+          >
+            <span class="font-bold ${meta.textClass}">${escapeHtml(name)}</span>
+            <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}">${meta.category}</span>
+          </button>
+        `;
+      }).join('');
+      dropdownEl.classList.remove('hidden');
+    }
+
+    function selectCardFromDropdown(slotNum, cardName) {
+      const inputEl = document.getElementById(`card${slotNum}Input`);
+      inputEl.value = cardName;
+      document.getElementById(`card${slotNum}Dropdown`).classList.add('hidden');
+      updateInputBadge(slotNum);
+      updateCard3Visibility();
+      runSearch(true);
+    }
+
+    function clearSingleInput(slotNum) {
+      document.getElementById(`card${slotNum}Input`).value = '';
+      updateInputBadge(slotNum);
+      if (slotNum === 1 || slotNum === 2) {
+        updateCard3Visibility();
+      }
+      runSearch(false);
+    }
+
+    function swapCards() {
+      const i1 = document.getElementById('card1Input');
+      const i2 = document.getElementById('card2Input');
+      const tmp = i1.value;
+      i1.value = i2.value;
+      i2.value = tmp;
+      updateInputBadge(1);
+      updateInputBadge(2);
+      updateCard3Visibility();
+      runSearch(true);
+    }
+
+    function resetAllInputs() {
+      document.getElementById('card1Input').value = '';
+      document.getElementById('card2Input').value = '';
+      document.getElementById('card3Input').value = '';
+      updateInputBadge(1);
+      updateInputBadge(2);
+      updateInputBadge(3);
+      updateCard3Visibility();
+      highlightedSlots = [];
+      document.getElementById('statusBanner').classList.add('hidden');
+      renderEmptyResults();
+      renderCardGrid();
+    }
+
+    function applyDemo(c1, c2) {
+      document.getElementById('card1Input').value = c1;
+      document.getElementById('card2Input').value = c2;
+      document.getElementById('card3Input').value = '';
+      updateInputBadge(1);
+      updateInputBadge(2);
+      updateInputBadge(3);
+      updateCard3Visibility();
+      runSearch(true);
+    }
+
+    // 順延推進：將「第2張 + 第3張」設為最新兩張，方便連續追蹤下一張
+    function advanceSequence() {
+      const c2 = document.getElementById('card2Input').value.trim();
+      const c3 = document.getElementById('card3Input').value.trim();
+      if (!c2 || !c3) return;
+      document.getElementById('card1Input').value = c2;
+      document.getElementById('card2Input').value = c3;
+      document.getElementById('card3Input').value = '';
+      updateInputBadge(1);
+      updateInputBadge(2);
+      updateInputBadge(3);
+      updateCard3Visibility();
+      runSearch(true);
+    }
+
+    // =========================================================================
+    // 7. 核心比對、獎項距離計算與各彈換條推估引擎
+    // =========================================================================
+    function findNextPrizeDistance(arr, startIdx, prizeType) {
+      // 從目前最後一張的下一格（startIdx）開始往後找該組內的最近獎項
+      for (let i = startIdx; i < arr.length; i++) {
+        const meta = getCardMeta(arr[i]);
+        if (meta.prizeType === prizeType) {
+          return {
+            foundInSameGroup: true,
+            steps: i - startIdx + 1,
+            cardName: arr[i],
+            indexInGroup: i
+          };
+        }
+      }
+      return { foundInSameGroup: false };
+    }
+
+    function getSwitchRuleHint(groupId, isAtEnd) {
+      const cfg = SEASON_CONFIGS[currentSeason];
+      const totalGroups = cfg.groupCount;
+      const nextGroup = groupId < totalGroups ? groupId + 1 : 1;
+      const prevGroup = groupId > 1 ? groupId - 1 : totalGroups;
+
+      if (cfg.switchMode === 'random_3') {
+        return isAtEnd
+          ? `【條尾換條】第${currentSeason}彈為「3組隨機換條」，抽完此張後主要接第1、2、3組任一組第1張（不一定從第1張開始接，但中間接續機率不高）。`
+          : `【換條規則】本彈為「3組隨機換條」，換條時不一定從第1張開始接（但機率不高），若遇換條可輸入連續兩張重新定位。`;
+      }
+      if (cfg.switchMode === 'random_9') {
+        return isAtEnd
+          ? `【條尾換條】第4彈為「9組隨機換條」，抽完第45張後主要接第1～9組任一組第1張（不一定從第1張開始接，但中間接續機率不高）。`
+          : `【換條規則】第4彈為「9組隨機換條」，換條時不一定從第1張開始接（但機率不高），若遇換條可輸入連續兩張重新定位。`;
+      }
+      if (cfg.switchMode === 'forward_or_reverse_group') {
+        return isAtEnd
+          ? `【條尾換條】第5彈換條時「組與組會順接（→第${nextGroup}組）或反接（→第${prevGroup}組）」，不一定從第1張開始接（但機率不高），單條內卡序依然順走。`
+          : `【換條規則】第5彈換條時組與組會順接（→第${nextGroup}組）或反接（→第${prevGroup}組），不一定從第1張開始接（但機率不高）。`;
+      }
+      if (cfg.switchMode === 's6_90_forward') {
+        return isAtEnd
+          ? `【第50張換條】第6彈約 90% 機率直接順接「第${nextGroup}組」（約 10% 機率跳組），不一定從第1張開始接（但機率不高）。`
+          : `【換條規則】第6彈每50張換條，約 90% 機率順接「第${nextGroup}組」，不一定從第1張開始接（但機率不高）。`;
+      }
+      return '';
+    }
+
+    // 輔助函式：在目前彈數中搜尋連續兩張卡片 (firstCard -> secondCard)
+    function findPairMatches(seqs, groupIds, firstCard, secondCard) {
+      const matches = [];
+      const midEntryHints = [];
+
+      // 1. 先比對同組內連續兩張
+      groupIds.forEach(groupId => {
+        const arr = seqs[groupId];
+        const startNo = getGroupStartNumber(groupId);
+
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i] === firstCard && arr[i + 1] === secondCard) {
+            const expectedNext = (i + 2 < arr.length) ? arr[i + 2] : null;
+            matches.push({
+              groupId,
+              idx1: i,
+              idx2: i + 1,
+              idx3: (i + 2 < arr.length) ? i + 2 : null,
+              global1: startNo + i,
+              global2: startNo + i + 1,
+              global3: (i + 2 < arr.length) ? startNo + i + 2 : null,
+              expectedC3: expectedNext,
+              arr,
+              startNo,
+              isCrossGroup: false,
+              isMidEntry: false
+            });
+          }
+        }
+      });
+
+      // 2. 若同組內找不到，僅允許「上一組最後一張 → 任一組第1張（標準換條）」視為有效卡序
+      if (matches.length === 0) {
+        groupIds.forEach(fromGroupId => {
+          const fromArr = seqs[fromGroupId];
+          if (!fromArr || fromArr.length === 0) return;
+          const lastIdx = fromArr.length - 1;
+          if (fromArr[lastIdx] !== firstCard) return;
+
+          const fromStartNo = getGroupStartNumber(fromGroupId);
+          groupIds.forEach(toGroupId => {
+            const toArr = seqs[toGroupId];
+            if (!toArr || toArr.length < 2) return;
+            const toStartNo = getGroupStartNumber(toGroupId);
+
+            // 標準換條：從第1張接續
+            if (toArr[0] === secondCard) {
+              matches.push({
+                groupId: toGroupId,
+                fromGroupId,
+                idx1: -1,
+                idx2: 0,
+                idx3: 1,
+                global1: fromStartNo + lastIdx,
+                global2: toStartNo,
+                global3: toStartNo + 1,
+                expectedC3: toArr[1],
+                arr: toArr,
+                startNo: toStartNo,
+                isCrossGroup: true,
+                isMidEntry: false
+              });
+            }
+
+            // 檢查是否存在「條尾 → 任一組中間位置」（低機率非標準換條，不列入正確卡序）
+            for (let j = 1; j < toArr.length; j++) {
+              if (toArr[j] === secondCard) {
+                midEntryHints.push({
+                  fromGroupId,
+                  toGroupId,
+                  global1: fromStartNo + lastIdx,
+                  global2: toStartNo + j
+                });
+              }
+            }
+          });
+        });
+      }
+
+      return { matches, midEntryHints };
+    }
+
+    function runSearch(autoJumpGroup) {
+      const validSet = new Set(getAllUniqueCardNamesForCurrentSeason());
+      const c1 = document.getElementById('card1Input').value.trim();
+      const c2 = document.getElementById('card2Input').value.trim();
+      const c3 = document.getElementById('card3Input').value.trim();
+      const statusBanner = document.getElementById('statusBanner');
+      const advanceBtn = document.getElementById('advanceBtn');
+
+      updateInputBadge(1);
+      updateInputBadge(2);
+      updateInputBadge(3);
+
+      if (!c1 || !c2) {
+        highlightedSlots = [];
+        statusBanner.classList.add('hidden');
+        advanceBtn.classList.add('hidden');
+        renderEmptyResults();
+        renderCardGrid();
+        return;
+      }
+
+      if (!validSet.has(c1) || !validSet.has(c2)) {
+        highlightedSlots = [];
+        advanceBtn.classList.add('hidden');
+        statusBanner.className = 'mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 sm:text-sm';
+        statusBanner.textContent = `提醒：輸入的卡名不在第${currentSeason}彈卡表中，請從下拉選單點選該彈實際收錄的卡片。`;
+        statusBanner.classList.remove('hidden');
+        renderEmptyResults();
+        renderCardGrid();
+        return;
+      }
+
+      const seqs = getSeasonSequences();
+      const groupIds = Object.keys(seqs).map(Number).sort((a, b) => a - b);
+
+      // 步驟 A：先查詢「第1張 -> 第2張」
+      const res12 = findPairMatches(seqs, groupIds, c1, c2);
+      const rawMatches12 = res12.matches;
+      const midHints12 = res12.midEntryHints;
+
+      // 步驟 B：當「第1張 -> 第2張」查無標準順序時，改查「第2張 -> 第3張」
+      if (rawMatches12.length === 0) {
+        const midNoteHtml = midHints12.length > 0
+          ? `<br><span class="text-amber-300">※ 注意：換條不一定從第1張開始接（但機率不高），目前僅見條尾跳接組內中間位置，不視為正確卡序，請輸入第3張實際出卡以確認新條位置。</span>`
+          : '';
+
+        // 若尚未輸入第3張，提示可輸入第3張繼續接續比對（尚未判定無此順序）
+        if (!c3) {
+          highlightedSlots = [];
+          advanceBtn.classList.add('hidden');
+          statusBanner.className = 'mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 sm:text-sm';
+          statusBanner.innerHTML = `第${currentSeason}彈中無「<strong>${escapeHtml(c1)} → ${escapeHtml(c2)}</strong>」標準連續順序（可能剛好跨條或換條未從第1張接），請輸入上方「<strong>第三張卡（實際出什麼）</strong>」以改用「<strong>${escapeHtml(c2)} → 第3張</strong>」接續查詢！${midNoteHtml}`;
+          statusBanner.classList.remove('hidden');
+          renderAwaitingCard3Results(c1, c2, midHints12.length > 0);
+          renderCardGrid();
+          return;
+        }
+
+        if (!validSet.has(c3)) {
+          highlightedSlots = [];
+          advanceBtn.classList.add('hidden');
+          statusBanner.className = 'mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 sm:text-sm';
+          statusBanner.textContent = `提醒：第三張卡名「${c3}」不在第${currentSeason}彈卡表中，請從下拉選單點選該彈實際收錄的卡片。`;
+          statusBanner.classList.remove('hidden');
+          renderAwaitingCard3Results(c1, c2, midHints12.length > 0);
+          renderCardGrid();
+          return;
+        }
+
+        // 以「第2張 -> 第3張」進行查詢
+        const res23 = findPairMatches(seqs, groupIds, c2, c3);
+        const rawMatches23 = res23.matches;
+        const midHints23 = res23.midEntryHints;
+
+        // 只有當「1->2」與「2->3」都沒有查到標準順序時，才顯示為無此順序
+        if (rawMatches23.length === 0) {
+          const extraMid23 = (midHints12.length > 0 || midHints23.length > 0)
+            ? `<br><span class="text-amber-300">※ 提醒：換條不一定從第1張開始接（機率不高），偵測到疑似條尾接組內中間位置，但此類跳接不列入正確卡序顯示。</span>`
+            : '';
+          highlightedSlots = [];
+          advanceBtn.classList.add('hidden');
+          statusBanner.className = 'mt-4 rounded-xl border border-rose-500/45 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 sm:text-sm';
+          statusBanner.innerHTML = `第${currentSeason}彈中查無「<strong>${escapeHtml(c1)} → ${escapeHtml(c2)}</strong>」及「<strong>${escapeHtml(c2)} → ${escapeHtml(c3)}</strong>」標準卡序，請確認卡片名稱或前後出卡順序。${extraMid23}`;
+          statusBanner.classList.remove('hidden');
+          renderNoMatchResults(c1, c2, c3, (midHints12.length > 0 || midHints23.length > 0));
+          renderCardGrid();
+          return;
+        }
+
+        // 「第2張 -> 第3張」成功命中！顯示順延推進按鈕並以 2->3 定位推估後續
+        advanceBtn.classList.remove('hidden');
+        statusBanner.className = 'mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 sm:text-sm';
+        statusBanner.innerHTML = `✓ 前兩張「${escapeHtml(c1)} → ${escapeHtml(c2)}」為換條斷點（未列為標準卡序），已透過「<strong>${escapeHtml(c2)} → ${escapeHtml(c3)}</strong>」成功定位 <strong>${rawMatches23.length}</strong> 處新條位置！`;
+        statusBanner.classList.remove('hidden');
+
+        highlightedSlots = rawMatches23.map(m => {
+          const nextIdx = (m.idx2 + 1 < m.arr.length) ? m.idx2 + 1 : null;
+          return {
+            groupId: m.groupId,
+            idx1: -1,
+            idx2: m.isCrossGroup ? -1 : m.idx1,
+            idx3: m.idx2,
+            nextIdx
+          };
+        });
+
+        if (autoJumpGroup && rawMatches23.length > 0) {
+          const stillInActive = rawMatches23.some(m => m.groupId === activeGroup);
+          if (!stillInActive) {
+            activeGroup = rawMatches23[0].groupId;
+          }
+        }
+
+        renderMatchResults(rawMatches23, false, null, c2, c3);
+        renderGroupTabs();
+        renderCardGrid();
+        return;
+      }
+
+      // 步驟 C：「第1張 -> 第2張」有命中時，若有輸入第 3 張追蹤卡則進一步過濾與驗證
+      let finalMatches = rawMatches12;
+      let c3MismatchWarning = false;
+
+      if (c3 && validSet.has(c3)) {
+        advanceBtn.classList.remove('hidden');
+        const filteredByC3 = rawMatches12.filter(m => m.expectedC3 === c3);
+        if (filteredByC3.length > 0) {
+          finalMatches = filteredByC3;
+        } else {
+          // 若 1->2->3 不吻合，進一步檢查 2->3 是否有獨立標準順序
+          const res23Fallback = findPairMatches(seqs, groupIds, c2, c3);
+          const fallback23 = res23Fallback.matches;
+          if (fallback23.length > 0) {
+            statusBanner.className = 'mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 sm:text-sm';
+            statusBanner.innerHTML = `✓ 第3張「${escapeHtml(c3)}」與原組第3張不同，已自動切換為「<strong>${escapeHtml(c2)} → ${escapeHtml(c3)}</strong>」接續定位 <strong>${fallback23.length}</strong> 處位置！`;
+            statusBanner.classList.remove('hidden');
+
+            highlightedSlots = fallback23.map(m => {
+              const nextIdx = (m.idx2 + 1 < m.arr.length) ? m.idx2 + 1 : null;
+              return {
+                groupId: m.groupId,
+                idx1: -1,
+                idx2: m.isCrossGroup ? -1 : m.idx1,
+                idx3: m.idx2,
+                nextIdx
+              };
+            });
+
+            if (autoJumpGroup && fallback23.length > 0) {
+              const stillInActive = fallback23.some(m => m.groupId === activeGroup);
+              if (!stillInActive) {
+                activeGroup = fallback23[0].groupId;
+              }
+            }
+
+            renderMatchResults(fallback23, false, null, c2, c3);
+            renderGroupTabs();
+            renderCardGrid();
+            return;
+          }
+          c3MismatchWarning = true;
+        }
+      } else {
+        advanceBtn.classList.add('hidden');
+      }
+
+      // 更新提示橫幅
+      statusBanner.classList.remove('hidden');
+      if (c3MismatchWarning) {
+        statusBanner.className = 'mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 sm:text-sm';
+        statusBanner.innerHTML = `已輸入實際第3張「<strong>${escapeHtml(c3)}</strong>」，但「${escapeHtml(c1)} → ${escapeHtml(c2)} → ${escapeHtml(c3)}」與「${escapeHtml(c2)} → ${escapeHtml(c3)}」均無此連續順序，請確認實際出卡是否無誤。`;
+      } else if (c3 && validSet.has(c3)) {
+        statusBanner.className = 'mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 sm:text-sm';
+        statusBanner.innerHTML = `✓ 第3張追蹤吻合！已鎖定 <strong>${finalMatches.length}</strong> 處位置，指標推進至「${escapeHtml(c3)}」之後。`;
+      } else {
+        statusBanner.className = 'mt-4 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-200 sm:text-sm';
+        statusBanner.innerHTML = finalMatches.length > 1
+          ? `共找到 <strong>${finalMatches.length}</strong> 處「${escapeHtml(c1)} → ${escapeHtml(c2)}」命中！請輸入上方「第三張卡（實際出什麼）」即可精準鎖定唯一組別。`
+          : `已精準鎖定 <strong>第 ${finalMatches[0].groupId} 組</strong> 唯一位置！`;
+      }
+
+      const useC3Tracking = Boolean(c3 && validSet.has(c3) && !c3MismatchWarning);
+
+      // 更新卡表高亮槽位
+      highlightedSlots = finalMatches.map(m => {
+        const anchorIdx = useC3Tracking ? m.idx3 : m.idx2;
+        const nextIdx = (anchorIdx + 1 < m.arr.length) ? anchorIdx + 1 : null;
+        return {
+          groupId: m.groupId,
+          idx1: m.isCrossGroup ? -1 : m.idx1,
+          idx2: m.idx2,
+          idx3: useC3Tracking ? m.idx3 : -1,
+          nextIdx
+        };
+      });
+
+      // 自動切換頁籤至第一個命中的組別
+      if (autoJumpGroup && finalMatches.length > 0) {
+        const stillInActive = finalMatches.some(m => m.groupId === activeGroup);
+        if (!stillInActive) {
+          activeGroup = finalMatches[0].groupId;
+        }
+      }
+
+      renderMatchResults(finalMatches, useC3Tracking, c3, c1, c2);
+      renderGroupTabs();
+      renderCardGrid();
+    }
+
+    function renderEmptyResults() {
+      document.getElementById('resultsSection').innerHTML = `
+        <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/45 px-6 py-12 text-center">
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xl text-amber-300">
+            ★
+          </div>
+          <h3 class="text-base font-bold text-slate-200">請先輸入連續兩張卡片以開始推估</h3>
+          <p class="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+            輸入前兩張後將自動顯示「第三張實際出卡追蹤」欄位，並依據該彈實際收錄卡片推估A賞、B賞與C賞距離。
+          </p>
+        </div>
+      `;
+    }
+
+    function renderAwaitingCard3Results(c1, c2, hasMidEntryHint) {
+      const midEntryAlert = hasMidEntryHint
+        ? `<div class="mt-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+             提醒：換條不一定從第1張開始接（但機率不高），目前僅偵測到條尾跳接組內中間位置，<strong>不顯示為正確卡序</strong>，請輸入第3張實際出卡以重新定位新條。
+           </div>`
+        : '';
+
+      document.getElementById('resultsSection').innerHTML = `
+        <div class="rounded-2xl border border-amber-500/35 bg-slate-900/75 p-5">
+          <h3 class="text-sm font-bold text-amber-300 sm:text-base">暫無「${escapeHtml(c1)} → ${escapeHtml(c2)}」標準順序，等待輸入第三張卡接續查詢</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+            請在上方「第三張卡（實際出什麼・追蹤驗證）」輸入下一張開出的卡片，系統將自動改以「<strong>${escapeHtml(c2)} → 第三張</strong>」進行定位推估。
+          </p>
+          ${midEntryAlert}
+          <p class="mt-2 text-xs text-slate-400">
+            ${escapeHtml(getSwitchRuleHint(activeGroup, true))}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderNoMatchResults(c1, c2, c3, hasMidEntryHint) {
+      const secondPairText = c3 ? ` 與「${escapeHtml(c2)} → ${escapeHtml(c3)}」` : '';
+      const midEntryAlert = hasMidEntryHint
+        ? `<div class="mt-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+             提醒：換條不一定從第1張開始接（但機率不高），即便條尾剛好接到他組中間位置亦<strong>不視為正確卡序</strong>，請再抽一張並改用最新兩張查詢。
+           </div>`
+        : '';
+
+      document.getElementById('resultsSection').innerHTML = `
+        <div class="rounded-2xl border border-rose-500/35 bg-slate-900/75 p-5">
+          <h3 class="text-sm font-bold text-rose-300 sm:text-base">第${currentSeason}彈無此標準卡序：「${escapeHtml(c1)} → ${escapeHtml(c2)}」${secondPairText}</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+            第一張接第二張、以及第二張接第三張皆未出現在第${currentSeason}彈標準卡序中，請確認是否選錯彈數或輸入卡名。
+          </p>
+          ${midEntryAlert}
+        </div>
+      `;
+    }
+
+    function renderMatchResults(matches, useC3Tracking, c3Name, pairFirstName, pairSecondName) {
+      const firstLabel = pairFirstName || document.getElementById('card1Input').value.trim();
+      const secondLabel = pairSecondName || document.getElementById('card2Input').value.trim();
+      const availableCards = new Set(getAllUniqueCardNamesForCurrentSeason());
+      const hasAnyGold = Array.from(GOLD_HEROES).some(c => availableCards.has(c));
+      const hasAnyMid = Array.from(MID_PRIZE_CARDS).some(c => availableCards.has(c));
+      const hasAnySmall = Array.from(SMALL_PRIZE_CARDS).some(c => availableCards.has(c));
+
+      const cardsHtml = matches.map((m, idx) => {
+        const anchorIdx = useC3Tracking ? m.idx3 : m.idx2;
+        const anchorGlobal = useC3Tracking ? m.global3 : m.global2;
+        const nextStartIdx = anchorIdx + 1;
+        const isAtEnd = nextStartIdx >= m.arr.length;
+
+        // 計算本彈有收錄的獎項距離（該彈沒有的獎項卡片絕不出現提示詞）
+        const goldDist = hasAnyGold ? findNextPrizeDistance(m.arr, nextStartIdx, 'gold') : null;
+        const midDist = hasAnyMid ? findNextPrizeDistance(m.arr, nextStartIdx, 'mid') : null;
+        const smallDist = hasAnySmall ? findNextPrizeDistance(m.arr, nextStartIdx, 'small') : null;
+
+        // 獎項距離標籤列
+        let prizeBadgesHtml = '';
+        if (goldDist) {
+          prizeBadgesHtml += goldDist.foundInSameGroup
+            ? `<span class="card-badge-gold rounded-lg px-2.5 py-1 text-xs font-bold">★ 距最近A賞【${escapeHtml(goldDist.cardName)}】還有 ${goldDist.steps} 張（${formatSlotNo(m.startNo + goldDist.indexInGroup)}）</span>`
+            : `<span class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-400">★ 本組剩餘無A賞（需等換條）</span>`;
+        }
+        if (midDist) {
+          prizeBadgesHtml += midDist.foundInSameGroup
+            ? `<span class="card-badge-mid-prize rounded-lg px-2.5 py-1 text-xs font-bold">◆ 距B賞【${escapeHtml(midDist.cardName)}】還有 ${midDist.steps} 張（${formatSlotNo(m.startNo + midDist.indexInGroup)}）</span>`
+            : `<span class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-400">◆ 本組剩餘無B賞</span>`;
+        }
+        if (smallDist) {
+          prizeBadgesHtml += smallDist.foundInSameGroup
+            ? `<span class="card-badge-small-prize rounded-lg px-2.5 py-1 text-xs font-bold">● 距C賞【${escapeHtml(smallDist.cardName)}】還有 ${smallDist.steps} 張（${formatSlotNo(m.startNo + smallDist.indexInGroup)}）</span>`
+            : `<span class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-400">● 本組剩餘無C賞</span>`;
+        }
+
+        // 下一張與後續 8 張預覽
+        let nextCardHtml = '';
+        let upcomingHtml = '';
+
+        if (isAtEnd) {
+          nextCardHtml = `
+            <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5">
+              <div class="text-xs font-bold text-amber-300">已達第 ${m.groupId} 組最後一張（${formatSlotNo(anchorGlobal)}）</div>
+              <div class="mt-1 text-xs text-slate-200">${escapeHtml(getSwitchRuleHint(m.groupId, true))}</div>
+            </div>
+          `;
+        } else {
+          const nextName = m.arr[nextStartIdx];
+          const nextMeta = getCardMeta(nextName);
+          const nextNo = formatSlotNo(m.startNo + nextStartIdx);
+
+          nextCardHtml = `
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${nextMeta.boxClass}">
+              <div>
+                <div class="text-[11px] font-semibold text-emerald-300">推估下一張出卡（${nextNo}）</div>
+                <div class="mt-0.5 flex items-center gap-2">
+                  <span class="text-xl font-extrabold ${nextMeta.textClass}">${escapeHtml(nextName)}</span>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${nextMeta.badgeClass}">${nextMeta.category}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="jumpToGroup(${m.groupId})"
+                class="rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/50 hover:text-amber-300"
+              >
+                在卡表檢視第 ${m.groupId} 組 ↓
+              </button>
+            </div>
+          `;
+
+          const sliceEnd = Math.min(m.arr.length, nextStartIdx + 8);
+          const items = [];
+          for (let k = nextStartIdx; k < sliceEnd; k++) {
+            const cName = m.arr[k];
+            const cMeta = getCardMeta(cName);
+            const stepNum = k - nextStartIdx + 1;
+            items.push(`
+              <div class="flex flex-col rounded-lg border p-2 ${cMeta.boxClass}">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>+${stepNum}張</span>
+                  <span>${formatSlotNo(m.startNo + k)}</span>
+                </div>
+                <div class="mt-1 truncate text-xs font-bold ${cMeta.textClass}">${escapeHtml(cName)}</div>
+              </div>
+            `);
+          }
+          upcomingHtml = `
+            <div>
+              <div class="mb-2 text-xs font-semibold text-slate-400">後續出卡走勢（最多顯示未來 8 張）：</div>
+              <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+                ${items.join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const matchedChainText = useC3Tracking
+          ? `${formatSlotNo(m.global1)} ${escapeHtml(firstLabel)} → ${formatSlotNo(m.global2)} ${escapeHtml(secondLabel)} → <span class="text-amber-300 font-bold">${formatSlotNo(m.global3)} ${escapeHtml(c3Name)}</span>`
+          : `${formatSlotNo(m.global1)} ${escapeHtml(firstLabel)} → ${formatSlotNo(m.global2)} ${escapeHtml(secondLabel)}`;
+
+        const crossTag = m.isCrossGroup
+          ? (m.isMidEntry
+              ? `<span class="rounded-md bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[11px] font-bold text-amber-200">跨條銜接・低機率從中間接（第${m.fromGroupId}組尾 → 第${m.groupId}組 ${formatSlotNo(m.global2)}）</span>`
+              : `<span class="rounded-md bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 text-[11px] font-bold text-purple-200">跨條銜接（第${m.fromGroupId}組尾 → 第${m.groupId}組頭）</span>`)
+          : '';
+
+        return `
+          <div class="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/85 p-4 shadow-xl sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-amber-400/15 px-2.5 py-1 text-xs font-extrabold text-amber-300 border border-amber-400/35">
+                  命中第 ${m.groupId} 組${matches.length > 1 ? `（候選 ${idx + 1}/${matches.length}）` : ''}
+                </span>
+                ${crossTag}
+                <span class="text-xs text-slate-300">${matchedChainText}</span>
+              </div>
+              <span class="text-[11px] text-slate-400">本組共 ${m.arr.length} 張（${formatSlotNo(m.startNo)}～${formatSlotNo(m.startNo + m.arr.length - 1)}）</span>
+            </div>
+
+            ${nextCardHtml}
+
+            <div class="flex flex-wrap gap-2">
+              ${prizeBadgesHtml}
+            </div>
+
+            ${upcomingHtml}
+
+            <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-400">
+              ${escapeHtml(getSwitchRuleHint(m.groupId, isAtEnd))}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('resultsSection').innerHTML = cardsHtml;
+    }
+
+    // =========================================================================
+    // 8. 視覺化對照卡表渲染
+    // =========================================================================
+    function jumpToGroup(groupId) {
+      activeGroup = groupId;
+      renderGroupTabs();
+      renderCardGrid();
+      document.getElementById('gridSectionTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderGroupTabs() {
+      const seqs = getSeasonSequences();
+      const tabsEl = document.getElementById('groupTabs');
+
+      tabsEl.innerHTML = Object.keys(seqs).map(gKey => {
+        const gId = Number(gKey);
+        const startNo = getGroupStartNumber(gId);
+        const endNo = startNo + seqs[gId].length - 1;
+        const hasHit = highlightedSlots.some(h => h.groupId === gId);
+        const isActive = gId === activeGroup;
+
+        let cls = 'rounded-xl border px-3 py-2 text-xs font-bold transition flex items-center gap-1.5 ';
+        if (isActive) {
+          cls += 'border-amber-400 bg-amber-400/15 text-amber-300 shadow';
+        } else {
+          cls += 'border-slate-800 bg-slate-950/80 text-slate-400 hover:border-slate-700 hover:text-slate-200';
+        }
+
+        return `
+          <button type="button" onclick="jumpToGroup(${gId})" class="${cls}">
+            <span>第 ${gId} 組</span>
+            <span class="text-[11px] opacity-75">(${formatSlotNo(startNo)}~${formatSlotNo(endNo)})</span>
+            ${hasHit ? '<span class="h-2 w-2 rounded-full bg-emerald-400"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCardGrid() {
+      const seqs = getSeasonSequences();
+      const arr = seqs[activeGroup] || [];
+      const startNo = getGroupStartNumber(activeGroup);
+      const gridEl = document.getElementById('cardGrid');
+
+      // 6 彈每組 50 張採用 10 欄排版，其餘 45 張採用 9 欄排版，完整對齊原表列數
+      if (arr.length === 50) {
+        gridEl.className = 'grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10';
+      } else {
+        gridEl.className = 'grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9';
+      }
+
+      const groupHits = highlightedSlots.filter(h => h.groupId === activeGroup);
+
+      gridEl.innerHTML = arr.map((cardName, idx) => {
+        const meta = getCardMeta(cardName);
+        const slotNo = formatSlotNo(startNo + idx);
+
+        let highlightClass = '';
+        let tagHtml = '';
+
+        for (const h of groupHits) {
+          if (h.idx1 === idx) {
+            highlightClass = 'highlight-c1';
+            tagHtml = '<span class="rounded bg-sky-500/25 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">卡1</span>';
+          } else if (h.idx2 === idx) {
+            highlightClass = 'highlight-c2';
+            tagHtml = '<span class="rounded bg-purple-500/25 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">卡2</span>';
+          } else if (h.idx3 === idx) {
+            highlightClass = 'highlight-c3';
+            tagHtml = '<span class="rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">卡3</span>';
+          } else if (h.nextIdx === idx) {
+            highlightClass = 'highlight-next';
+            tagHtml = '<span class="rounded bg-emerald-500/25 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">下張</span>';
+          }
+        }
+
+        return `
+          <div class="flex flex-col justify-between rounded-xl border p-2.5 transition ${meta.boxClass} ${highlightClass}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-[11px] font-semibold text-slate-400">${slotNo}</span>
+              ${tagHtml}
+            </div>
+            <div class="mt-1.5 text-sm font-extrabold leading-snug ${meta.textClass}">
+              ${escapeHtml(cardName)}
+            </div>
+            <div class="mt-1 text-[10px] opacity-80 ${meta.textClass}">
+              ${meta.category}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. 事件綁定與啟動
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      [1, 2, 3].forEach(slotNum => {
+        const inputEl = document.getElementById(`card${slotNum}Input`);
+        inputEl.addEventListener('focus', () => renderDropdown(slotNum));
+        inputEl.addEventListener('input', () => {
+          renderDropdown(slotNum);
+          if (slotNum === 1 || slotNum === 2) {
+            updateCard3Visibility();
+          }
+          runSearch(true);
+        });
+        inputEl.addEventListener('blur', () => {
+          setTimeout(() => {
+            document.getElementById(`card${slotNum}Dropdown`).classList.add('hidden');
+          }, 150);
+        });
+      });
+
+      switchSeason(2);
+    });
+  </script>
+</body>
+</html>
